@@ -33,7 +33,7 @@ and how to render.
   takes a trailing `scale` that multiplies every side; `make` passes `TEXSCALE`, which is
   `ceil(width / 1920)` for a shot's `Format` width, and a changed scale rebuilds the textures.
   Scale 1 writes the same bytes as ever, and a new generator keeps its relief the same at any scale.
-- `shaders/` — shader plugins, each a `MODULE` library linking `gman::gman_core`, named
+- `shaders/` — shader plugins, each a `MODULE` library linking `gman::gman`, named
   `lib<name>.so` so `Surface "<name>"` loads it.
 - `tests/` — `unittest` suites, the C++ unit test and the scenes the suites render.
 - `images/` — committed renders for the README. `build/` and `renders/` are generated and not
