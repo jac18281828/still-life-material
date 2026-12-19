@@ -110,15 +110,10 @@ GMANVector gilded::shadingNormal(GMANSurfaceEnv const& se) const {
 GMANColor gilded::computeCi(GMANSurfaceEnv const& se) const {
   GMANColor const tinted = tint(se);
   GMANVector nf = se.faceforward(shadingNormal(se), se.I, se.Ng);
-  GMANVector vf(-se.I.getX(), -se.I.getY(), -se.I.getZ());
-  vf.normalize();
+  GMANVector const toViewer(-se.I.getX(), -se.I.getY(), -se.I.getZ());
+  GMANVector const vf = gman::normalized(toViewer).value_or(toViewer);
 
-  GMANColor lit = se.ambient();
-  lit.scale(ka);
-
-  GMANColor specularTerm = se.specular(nf, vf, texturedRoughness(tinted));
-  specularTerm.scale(ks);
-  lit += specularTerm;
+  GMANColor const lit = se.ambient() * ka + se.specular(nf, vf, texturedRoughness(tinted)) * ks;
 
   return GMANColor(se.Os.getRed() * se.Cs.getRed() * tinted.getRed() * lit.getRed(),
                    se.Os.getGreen() * se.Cs.getGreen() * tinted.getGreen() * lit.getGreen(),
