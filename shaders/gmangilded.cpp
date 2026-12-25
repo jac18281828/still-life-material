@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: MIT
 
 #include <algorithm>
+#include <memory>
 #include <string>
 
 #include <gman/gmanbsdf.h>
 #include <gman/gmanloadable.h>
 #include <gman/gmanshaderparams.h>
 #include <gman/gmansurfaceshader.h>
+#include <gman/gmantexture.h>
 
 #include "gildednormal.h"
 
@@ -41,16 +43,23 @@ constexpr double kRoughnessScaleMax = 2.0;
 
 double luminance(GMANColor const& c) { return 0.2126 * c.getRed() + 0.7152 * c.getGreen() + 0.0722 * c.getBlue(); }
 
+std::shared_ptr<gman::Texture const> resolveNamed(gman::TextureResolver const& textures, std::string const& name) {
+  if (name.empty()) {
+    return nullptr;
+  }
+  return textures.resolve(name);
+}
+
 } // namespace
 
 class gilded : public GMANSurfaceShader {
 public:
-  explicit gilded(GMANParameterList const& parameters)
+  gilded(GMANParameterList const& parameters, gman::TextureResolver const& textures)
       : ka(getFloatParam(parameters, RI_KA, 1.0f)), ks(getFloatParam(parameters, RI_KS, 1.0f)),
         roughness(getFloatParam(parameters, RI_ROUGHNESS, 0.1f)),
-        texturename(getStringParam(parameters, RI_TEXTURENAME, std::string())),
+        baseMap(resolveNamed(textures, getStringParam(parameters, RI_TEXTURENAME, std::string()))),
         bump(getFloatParam(parameters, "bump", 0.0f)),
-        normalname(getStringParam(parameters, "normalname", std::string())),
+        normalMap(resolveNamed(textures, getStringParam(parameters, "normalname", std::string()))),
         normalgreendown(getFloatParam(parameters, "normalgreendown", 0.0f) != 0.0f) {}
 
   GMANColor computeCi(GMANSurfaceEnv const& se) const override;
@@ -67,14 +76,14 @@ private:
   RtFloat const ka;
   RtFloat const ks;
   RtFloat const roughness;
-  std::string const texturename;
+  std::shared_ptr<gman::Texture const> const baseMap;
   RtFloat const bump;
-  std::string const normalname;
+  std::shared_ptr<gman::Texture const> const normalMap;
   bool const normalgreendown;
 };
 
 GMANColor gilded::tint(GMANSurfaceEnv const& se) const {
-  return texturename.empty() ? GMANColor(1.0f, 1.0f, 1.0f) : se.texture(texturename, se.s, se.t);
+  return baseMap ? se.texture(*baseMap, se.s, se.t) : GMANColor(1.0f, 1.0f, 1.0f);
 }
 
 RtFloat gilded::texturedRoughness(GMANColor const& tinted) const {
@@ -83,21 +92,21 @@ RtFloat gilded::texturedRoughness(GMANColor const& tinted) const {
 }
 
 double gilded::luminanceAt(GMANSurfaceEnv const& se, RtFloat s, RtFloat t) const {
-  return luminance(se.texture(texturename, s, t));
+  return luminance(se.texture(*baseMap, s, t));
 }
 
 GMANVector gilded::mappedShadingNormal(GMANSurfaceEnv const& se) const {
-  GMANColor const texel = se.texture(normalname, se.s, se.t);
+  GMANColor const texel = se.texture(*normalMap, se.s, se.t);
   GMANVector const bent =
       mappedNormal(se.N, se.dPdu, se.dPdv, texel.getRed(), texel.getGreen(), texel.getBlue(), normalgreendown);
   return gman::ensureValidReflection(se.Ng, -se.I, bent);
 }
 
 GMANVector gilded::shadingNormal(GMANSurfaceEnv const& se) const {
-  if (!normalname.empty()) {
+  if (normalMap) {
     return mappedShadingNormal(se);
   }
-  if (texturename.empty() || bump == 0.0f) {
+  if (!baseMap || bump == 0.0f) {
     return se.N;
   }
   auto const dLs =
@@ -143,8 +152,9 @@ static GMANLoadableObjectInfo loadableInfo = {
 
 extern "C" GMAN_EXPORT GMANLoadableObjectInfo* GMANGetLoadableInfo(void) { return &loadableInfo; }
 
-extern "C" GMAN_EXPORT GMANShader* GMANLoadShader(GMANParameterList const& parameters) {
-  return new gmanshader::gilded(parameters);
+extern "C" GMAN_EXPORT GMANShader* GMANLoadShader(GMANParameterList const& parameters,
+                                                  gman::TextureResolver const& textures) {
+  return new gmanshader::gilded(parameters, textures);
 }
 
 extern "C" GMAN_EXPORT void GMANDestroyShader(GMANShader* shader) { delete shader; }
