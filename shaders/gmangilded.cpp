@@ -30,8 +30,9 @@
  * reads a DirectX map, green along +dPdv; zero, the default, an OpenGL map, along -dPdv. Ka, Ks       ambient and
  * specular weights, as in shinymetal.
  *
- * The path tracer samples one GGX lobe of Ks * Cs * texture; the ray tracer shades the same colour, roughness and
- * bent normal with specular(). The normal stays unbent where a tangent is zero, as at a sphere's poles.
+ * The path tracer samples, and the ray tracer lights, one GGX lobe of Ks * Cs * texture; the z-buffer shades the same
+ * colour, roughness and bent normal with specular(). The normal stays unbent where a tangent is zero, as at a sphere's
+ * poles.
  */
 namespace gmanshader {
 
@@ -65,6 +66,7 @@ public:
   GMANColor computeCi(GMANSurfaceEnv const& se) const override;
   GMANColor computeOi(GMANSurfaceEnv const& se) const override;
   gman::BSDF bsdf(GMANSurfaceEnv const& se) const override;
+  bool definesBSDF() const override { return true; }
 
 private:
   GMANColor tint(GMANSurfaceEnv const& se) const;
@@ -150,11 +152,11 @@ static GMANLoadableObjectInfo loadableInfo = {
     "and bumps its normal.",
 };
 
-extern "C" GMAN_EXPORT GMANLoadableObjectInfo* GMANGetLoadableInfo(void) { return &loadableInfo; }
+extern "C" GMAN_PLUGIN_EXPORT GMANLoadableObjectInfo* GMANGetLoadableInfo(void) { return &loadableInfo; }
 
-extern "C" GMAN_EXPORT GMANShader* GMANLoadShader(GMANParameterList const& parameters,
-                                                  gman::TextureResolver const& textures) {
+extern "C" GMAN_PLUGIN_EXPORT GMANShader* GMANLoadShader(GMANParameterList const& parameters,
+                                                         gman::TextureResolver const& textures) {
   return new gmanshader::gilded(parameters, textures);
 }
 
-extern "C" GMAN_EXPORT void GMANDestroyShader(GMANShader* shader) { delete shader; }
+extern "C" GMAN_PLUGIN_EXPORT void GMANDestroyShader(GMANShader* shader) { delete shader; }
