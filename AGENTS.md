@@ -13,7 +13,7 @@ and how to render.
 - **Agenda:** `~/OneDrive/Documents/org/gman.org`, under `* gman — shading, lights and radiosity`.
   The orchestrator owns it; an executor edits no agenda.
 - **Machine:** the owner's workstation, where gman and a CPU for path-traced renders live.
-- **gman:** `gman` on `PATH`, release 1.4.0 or later; `GMAN=<path>` overrides it. The Makefile takes
+- **gman:** `gman` on `PATH`, release 1.9.0 or later; `GMAN=<path>` overrides it. The Makefile takes
   the install prefix from the binary's location, as `GMAN_PREFIX=<prefix>` overrides, and finds
   gman's headers and `find_package(gman CONFIG REQUIRED)` there. `FORMAT=exr` needs a gman whose
   `--version` lists the `exr` driver. A unit that needs
