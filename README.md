@@ -41,8 +41,7 @@ formats.
 
 `preview` renders 640 by 400 with 64 paths through each of four subpixels, about 25 seconds on an
 Apple M3 Max. `hq` renders 1920 by 1200 with 512 paths a subpixel, 2,048 a pixel, which smooths the
-grain on the floor and in the metal; expect about 25 minutes. The picture above is an `hq` render
-scaled to 1280 by 800.
+grain on the floor and in the metal; expect about 25 minutes. The picture above is an `hq` render.
 
 Three lines at the top of a `shots/<shot>/shot.rib` set the quality:
 
