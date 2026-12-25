@@ -135,12 +135,12 @@ GMANColor gilded::computeOi(GMANSurfaceEnv const& se) const { return se.Os; }
 
 gman::BSDF gilded::bsdf(GMANSurfaceEnv const& se) const {
   GMANColor const tinted = tint(se);
-  gman::BSDF closure(shadingNormal(se));
+  auto builder = gman::BSDFBuilder(shadingNormal(se));
   GMANColor const weight =
       clampAlbedo(GMANColor(ks * se.Cs.getRed() * tinted.getRed(), ks * se.Cs.getGreen() * tinted.getGreen(),
                             ks * se.Cs.getBlue() * tinted.getBlue()));
-  closure.addGGX(weight, alphaFromRoughness(texturedRoughness(tinted)));
-  return closure;
+  builder.addGGX(weight, alphaFromRoughness(texturedRoughness(tinted)));
+  return builder.build();
 }
 
 } // namespace gmanshader
