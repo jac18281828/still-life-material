@@ -4,6 +4,7 @@
 #include <memory>
 #include <string>
 
+#include <gman/export.h>
 #include <gman/gmanbsdf.h>
 #include <gman/gmanloadable.h>
 #include <gman/gmanshaderparams.h>
