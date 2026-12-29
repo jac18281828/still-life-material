@@ -41,5 +41,5 @@ ReadArchive "../../shots/$shot/shot.rib"
 RIB
 
 start=$(date +%s)
-DYLD_LIBRARY_PATH=$shaders LD_LIBRARY_PATH=$shaders "$gman" -r "$renderer" "$frame"
+DYLD_LIBRARY_PATH=$shaders LD_LIBRARY_PATH=$shaders "$gman" --progress -r "$renderer" "$frame"
 echo "$output ($renderer, $(($(date +%s) - start)) s)"
