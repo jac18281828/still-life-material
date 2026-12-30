@@ -1,5 +1,6 @@
-## Shot preview: 640 by 400 with 64 paths through each of four subpixels. Rendered through
-## tools/render.sh, which supplies Display; run from the project root.
+##RenderMan RIB-Structure 1.1
+# Shot preview: 640 by 400 with 64 paths through each of four subpixels. Rendered through
+# tools/render.sh, which supplies Display; run from the project root.
 Format 640 400 1
 PixelSamples 2 2
 Option "pathtracer" "integer samples" [64]

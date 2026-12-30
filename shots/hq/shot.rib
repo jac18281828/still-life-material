@@ -1,5 +1,6 @@
-## Shot hq: 1920 by 1200 with 512 paths through each of four subpixels. Rendered through
-## tools/render.sh, which supplies Display; run from the project root.
+##RenderMan RIB-Structure 1.1
+# Shot hq: 1920 by 1200 with 512 paths through each of four subpixels. Rendered through
+# tools/render.sh, which supplies Display; run from the project root.
 Format 1920 1200 1
 PixelSamples 2 2
 Option "pathtracer" "integer samples" [512]
